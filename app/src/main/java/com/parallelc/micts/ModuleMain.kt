@@ -11,6 +11,7 @@ import com.parallelc.micts.config.XposedConfig.KEY_SPOOF_BRAND
 import com.parallelc.micts.config.XposedConfig.KEY_SPOOF_DEVICE
 import com.parallelc.micts.config.XposedConfig.KEY_SPOOF_MANUFACTURER
 import com.parallelc.micts.config.XposedConfig.KEY_SPOOF_MODEL
+import com.parallelc.micts.hooker.AsusTouchHooker
 import com.parallelc.micts.hooker.CSMSHooker
 import com.parallelc.micts.hooker.InvokeOmniHooker
 import com.parallelc.micts.hooker.LongPressHomeHooker
@@ -108,6 +109,13 @@ class ModuleMain : XposedModule() {
                 val DEVICE = buildClass.getDeclaredField("DEVICE")
                 DEVICE.isAccessible = true
                 DEVICE.set(null, prefs.getString(KEY_SPOOF_DEVICE, DEFAULT_CONFIG[KEY_SPOOF_DEVICE] as String))
+            }
+            "com.asus.launcher" -> {
+                runCatching {
+                    AsusTouchHooker.hook(param)
+                }.onFailure { e ->
+                    log(Log.ERROR, "MiCTS", "hook AsusTouchHooker fail", e)
+                }
             }
             "com.android.systemui" -> {
                 if (Build.MANUFACTURER != "meizu") return
